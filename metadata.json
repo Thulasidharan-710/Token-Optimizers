@@ -1,0 +1,6 @@
+{
+  "name": "Token Optimizer AI",
+  "description": "Optimize prompts, reduce token usage, improve prompt quality, get model recommendations, and estimate token savings with real-time rule-based telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

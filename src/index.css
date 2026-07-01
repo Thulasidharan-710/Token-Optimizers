@@ -1,0 +1,149 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand: #E89951;
+  --color-brand-hover: #ECB65F;
+  --color-brand-glow: rgba(232, 153, 81, 0.15);
+
+  --color-accent-sand: #ECB65F;
+  --color-accent-lemon: #F0E76F;
+  --color-accent-pistachio: #A5CF83;
+  
+  --color-bg-main: #0F172A;
+  --color-card-bg: #1E293B;
+  --color-card-border: #334155;
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #94A3B8;
+  --color-text-muted: #64748B;
+}
+
+body {
+  background-color: #0F172A;
+  color: #F8FAFC;
+  font-family: var(--font-sans);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Global Light Mode overrides */
+body.light-mode {
+  background-color: #F8FAFC;
+  color: #0F172A;
+}
+
+body.light-mode .bg-\[\#0F172A\] {
+  background-color: #F8FAFC !important;
+}
+
+body.light-mode .bg-\[\#0F172A\]\/80 {
+  background-color: rgba(248, 250, 252, 0.8) !important;
+}
+
+body.light-mode .bg-\[\#0F172A\]\/50,
+body.light-mode .bg-\[\#0F172A\]\/70,
+body.light-mode .bg-\[\#0F172A\]\/40,
+body.light-mode .bg-\[\#0F172A\]\/60 {
+  background-color: #F1F5F9 !important;
+}
+
+body.light-mode .bg-\[\#1E293B\],
+body.light-mode .bg-\[\#1E293B\]\/80 {
+  background-color: #FFFFFF !important;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.04), 0 2px 4px -2px rgb(0 0 0 / 0.04) !important;
+}
+
+body.light-mode .border-\[\#334155\],
+body.light-mode .border-\[\#334155\]\/60,
+body.light-mode .border-slate-800,
+body.light-mode .border-slate-705,
+body.light-mode .border-slate-700 {
+  border-color: #E2E8F0 !important;
+}
+
+body.light-mode .text-white,
+body.light-mode .text-slate-100 {
+  color: #0F172A !important;
+}
+
+body.light-mode .text-\[\#94A3B8\],
+body.light-mode .text-slate-350,
+body.light-mode .text-slate-400 {
+  color: #475569 !important;
+}
+
+body.light-mode .text-slate-500,
+body.light-mode .text-\[\#64748B\] {
+  color: #64748B !important;
+}
+
+body.light-mode .text-slate-300 {
+  color: #1F2937 !important;
+}
+
+body.light-mode textarea {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+body.light-mode textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+body.light-mode .bg-slate-800,
+body.light-mode .bg-slate-800\/50 {
+  background-color: #F1F5F9 !important;
+  color: #0F172A !important;
+  border-color: #E2E8F0 !important;
+}
+
+body.light-mode .hover\:bg-slate-700:hover,
+body.light-mode .hover\:bg-slate-700\/80:hover {
+  background-color: #E2E8F0 !important;
+}
+
+body.light-mode .text-slate-200 {
+  color: #0F172A !important;
+}
+
+/* Recharts light adjustments */
+body.light-mode .recharts-polar-grid-concentric-path,
+body.light-mode .recharts-polar-grid-angle-line {
+  stroke: #E2E8F0 !important;
+}
+
+body.light-mode .recharts-text {
+  fill: #475569 !important;
+}
+
+body.light-mode .text-emerald-400 {
+  color: #059669 !important; /* emerald-600 for contrast */
+}
+
+body.light-mode .text-\[\#10B981\],
+body.light-mode .text-\[\#A5CF83\] {
+  color: #16A34A !important;
+}
+
+body.light-mode .bg-brand\/10 {
+  background-color: rgba(232, 153, 81, 0.1) !important;
+}
+
+/* Custom scrollbar matching Vercel style */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0F172A;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}

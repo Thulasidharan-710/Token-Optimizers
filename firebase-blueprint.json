@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account registration and aggregate usage/currency metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique user authentication ID." },
+        "email": { "type": "string", "description": "The registered email address." },
+        "displayName": { "type": "string", "description": "User's display name." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Account registration timestamp." },
+        "subscriptionPlan": { "type": "string", "description": "Active billing tier or role subscription plan." },
+        "totalTokensSaved": { "type": "integer", "description": "Cumulative prompt token savings across operations." },
+        "promptsOptimized": { "type": "integer", "description": "Total count of optimized prompts." },
+        "countryCode": { "type": "string", "description": "Auto-detected or manually overridden country code." },
+        "currency": { "type": "string", "description": "Target transactional currency code." },
+        "autoDetectCurrency": { "type": "boolean", "description": "Preference state reflecting automatic geo detection." }
+      },
+      "required": ["uid", "email", "displayName", "createdAt"]
+    },
+    "ExchangeRate": {
+      "title": "Exchange Rate Storage",
+      "description": "Snapshots of exchange rate structures synced from public providers.",
+      "type": "object",
+      "properties": {
+        "base": { "type": "string", "description": "Base pricing currency (typically USD)." },
+        "rates": { "type": "object", "description": "Calculated rate map of supported codes." },
+        "timestamp": { "type": "integer", "description": "Epoch calculation signature." },
+        "lastUpdated": { "type": "string", "format": "date-time", "description": "Readable timestamp." }
+      },
+      "required": ["base", "rates", "timestamp"]
+    },
+    "CurrencyPreference": {
+      "title": "Currency Preference Settings",
+      "description": "Granular currency preference documents managed per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Unique user signature." },
+        "autoDetect": { "type": "boolean", "description": "Whether localization runs automatically." },
+        "manualCountryOverride": { "type": "string", "description": "User custom country code setting." },
+        "manualCurrencyOverride": { "type": "string", "description": "User custom currency code setting." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Update timestamp." }
+      },
+      "required": ["userId", "autoDetect", "updatedAt"]
+    },
+    "PricingPlanDetail": {
+      "title": "SaaS Product Pricing Tier",
+      "description": "Baseline plan rates, features and descriptions, formatted in multi-currency matrices.",
+      "type": "object",
+      "properties": {
+        "planId": { "type": "string", "description": "Plan key: starter, pro, enterprise." },
+        "name": { "type": "string", "description": "User-facing label." },
+        "basePriceUSD": { "type": "number", "description": "Monthly baseline cost in USD." },
+        "features": { "type": "array", "description": "Plan feature inclusions list." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Record update tracking." }
+      },
+      "required": ["planId", "name", "basePriceUSD"]
+    },
+    "Analytics": {
+      "title": "Analytics Snapshot",
+      "description": "Historical regional, volumetric, and currency distribution analytics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the operator." },
+        "totalPromptsOptimized": { "type": "integer", "description": "Aggregate count." },
+        "totalTokensSaved": { "type": "integer", "description": "Collective raw saved token weight." },
+        "averageReduction": { "type": "integer", "description": "Mean optimization saving percentage." },
+        "mostUsedModel": { "type": "string", "description": "Dominant model matching active tasks." },
+        "lastActive": { "type": "string", "format": "date-time", "description": "Last operation signature timestamp." },
+        "countryCode": { "type": "string", "description": "Client operating country designation." },
+        "currency": { "type": "string", "description": "Operating transactional currency." },
+        "monthlySpendUSD": { "type": "number", "description": "Projected monthly running spend in USD." }
+      },
+      "required": ["userId", "totalPromptsOptimized", "totalTokensSaved", "averageReduction", "lastActive"]
+    },
+    "SubscriptionDetail": {
+      "title": "SaaS Subscription Information",
+      "description": "Active subscription plan metadata, local billing charges, renewal loops and status controls.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Subscribing user UID." },
+        "planId": { "type": "string", "description": "Starter, pro, enterprise ID." },
+        "status": { "type": "string", "description": "Active, past_due, canceled state." },
+        "currencyCode": { "type": "string", "description": "Billing transaction currency code." },
+        "localPriceCharged": { "type": "number", "description": "Localized decimal price matching transaction." },
+        "nextBillingDate": { "type": "string", "format": "date-time", "description": "Renewal deadline." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp." }
+      },
+      "required": ["userId", "planId", "status", "currencyCode", "localPriceCharged"]
+    },
+    "PromptHistory": {
+      "title": "Prompt History",
+      "description": "Historical record of an optimized prompt run including global currency diagnostics context.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the operator who ran the optimization." },
+        "originalPrompt": { "type": "string", "description": "Original raw input prompt text." },
+        "optimizedPrompt": { "type": "string", "description": "Polished, token-efficient optimized prompt output." },
+        "promptType": { "type": "string", "description": "Categorization of prompt or action class." },
+        "recommendedModel": { "type": "string", "description": "Name of recommended Claude or Gemini model." },
+        "originalTokens": { "type": "integer", "description": "Original estimated input token count." },
+        "optimizedTokens": { "type": "integer", "description": "Input token count of the optimized variant." },
+        "savedTokens": { "type": "integer", "description": "Total saved input tokens." },
+        "reductionPercentage": { "type": "integer", "description": "Token size reduction ratio as percentage." },
+        "qualityScore": { "type": "integer", "description": "Engine score assessing prompt clarity." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Metric calculation timestamp." },
+        "costUSD": { "type": "number", "description": "USD pricing cost calculation." },
+        "costLocal": { "type": "number", "description": "Converted billing cost matching local currency." },
+        "currency": { "type": "string", "description": "Assigned geographical currency ISO tag." }
+      },
+      "required": ["userId", "originalPrompt", "optimizedPrompt", "originalTokens", "optimizedTokens", "savedTokens", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "User profiles indexed securely by their auth UIDs."
+    },
+    "/exchangeRates/{rateId}": {
+      "schema": "ExchangeRate",
+      "description": "Consolidated cache tables displaying relative values synced from pricing providers."
+    },
+    "/currencyPreferences/{preferenceId}": {
+      "schema": "CurrencyPreference",
+      "description": "Individual customization settings mapping auto/manual locale options per user."
+    },
+    "/pricing/{pricingId}": {
+      "schema": "PricingPlanDetail",
+      "description": "Available baseline SaaS billing structures mapped across regional directories."
+    },
+    "/analytics/{analyticsId}": {
+      "schema": "Analytics",
+      "description": "Aggregations tracking geo-distribution and average transactional spend weights."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": "SubscriptionDetail",
+      "description": "Billing statuses detailing plan details and charge histories tracked per user."
+    },
+    "/prompt_history/{promptId}": {
+      "schema": "PromptHistory",
+      "description": "Saves original prompt text, optimized text, token metrics per run."
+    }
+  }
+}

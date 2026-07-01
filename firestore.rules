@@ -1,0 +1,208 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Security Helper Declarations
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Strict Key and Property Shape Validations
+
+    function isValidUser(data) {
+      return data.uid is string && data.uid.size() <= 128 &&
+             data.email is string && data.email.size() <= 128 &&
+             data.displayName is string && data.displayName.size() <= 100 &&
+             data.createdAt is string &&
+             (!('subscriptionPlan' in data) || data.subscriptionPlan is string) &&
+             (!('totalTokensSaved' in data) || data.totalTokensSaved is int) &&
+             (!('promptsOptimized' in data) || data.promptsOptimized is int) &&
+             (!('countryCode' in data) || data.countryCode is string) &&
+             (!('currency' in data) || data.currency is string) &&
+             (!('autoDetectCurrency' in data) || data.autoDetectCurrency is bool);
+    }
+
+    function isValidPromptHistory(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.originalPrompt is string && data.originalPrompt.size() <= 50000 &&
+             data.optimizedPrompt is string && data.optimizedPrompt.size() <= 50000 &&
+             (!('promptType' in data) || data.promptType is string) &&
+             (!('recommendedModel' in data) || data.recommendedModel is string) &&
+             data.originalTokens is int &&
+             data.optimizedTokens is int &&
+             data.savedTokens is int &&
+             (!('reductionPercentage' in data) || data.reductionPercentage is int) &&
+             (!('qualityScore' in data) || data.qualityScore is int) &&
+             data.createdAt is string &&
+             (!('costUSD' in data) || data.costUSD is number) &&
+             (!('costLocal' in data) || data.costLocal is number) &&
+             (!('currency' in data) || data.currency is string) &&
+             (!('title' in data) || data.title is string) &&
+             (!('updatedAt' in data) || data.updatedAt is string) &&
+             (!('pinned' in data) || data.pinned is bool) &&
+             (!('favorite' in data) || data.favorite is bool) &&
+             (!('archived' in data) || data.archived is bool) &&
+             (!('version' in data) || data.version is int) &&
+             (!('parentId' in data) || data.parentId is string);
+    }
+
+    function isValidExchangeRate(data) {
+      return data.base is string && data.base.size() <= 10 &&
+             data.rates is map &&
+             data.timestamp is int;
+    }
+
+    function isValidCurrencyPreference(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.autoDetect is bool &&
+             (!('manualCountryOverride' in data) || data.manualCountryOverride is string) &&
+             (!('manualCurrencyOverride' in data) || data.manualCurrencyOverride is string) &&
+             data.updatedAt is string;
+    }
+
+    function isValidPricingPlanDetail(data) {
+      return data.planId is string && data.planId.size() <= 50 &&
+             data.name is string && data.name.size() <= 100 &&
+             data.basePriceUSD is number &&
+             (!('features' in data) || data.features is list);
+    }
+
+    function isValidSubscriptionDetail(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.planId is string && data.planId.size() <= 50 &&
+             data.status is string && data.status.size() <= 50 &&
+             data.currencyCode is string && data.currencyCode.size() <= 10 &&
+             data.localPriceCharged is number;
+    }
+
+    function isValidOptimizationReport(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.promptId is string && data.promptId.size() <= 128 &&
+             (!('clarityScore' in data) || data.clarityScore is int) &&
+             (!('structureScore' in data) || data.structureScore is int) &&
+             (!('efficiencyScore' in data) || data.efficiencyScore is int) &&
+             (!('modelAlignmentScore' in data) || data.modelAlignmentScore is int) &&
+             (!('outputControlScore' in data) || data.outputControlScore is int) &&
+             data.overallScore is int &&
+             (!('recommendations' in data) || data.recommendations is list) &&
+             data.createdAt is string;
+    }
+
+    function isValidSavedPrompt(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.promptContent is string && data.promptContent.size() <= 50000 &&
+             (!('category' in data) || data.category is string) &&
+             (!('targetModel' in data) || data.targetModel is string) &&
+             (!('tags' in data) || data.tags is list) &&
+             data.createdAt is string;
+    }
+
+    function isValidAnalytics(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.totalPromptsOptimized is int &&
+             data.totalTokensSaved is int &&
+             data.averageReduction is int &&
+             (!('mostUsedModel' in data) || data.mostUsedModel is string) &&
+             (!('optimizationSuccessRate' in data) || data.optimizationSuccessRate is int) &&
+             data.lastActive is string &&
+             (!('countryCode' in data) || data.countryCode is string) &&
+             (!('currency' in data) || data.currency is string) &&
+             (!('monthlySpendUSD' in data) || data.monthlySpendUSD is number);
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Collections Matched Rules
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUser(incoming());
+      allow update: if isOwner(uid) && isValidUser(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if false;
+    }
+
+    match /exchangeRates/{rateId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidExchangeRate(incoming());
+    }
+
+    match /exchange_rates_history/{historyId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidExchangeRate(incoming());
+    }
+
+    match /currencyPreferences/{preferenceId} {
+      allow read: if isOwner(resource.data.userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(incoming().userId) && isValidCurrencyPreference(incoming());
+      allow update: if isOwner(existing().userId) && isValidCurrencyPreference(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isOwner(existing().userId);
+    }
+
+    match /pricing/{pricingId} {
+      allow read: if true;
+      allow write: if false; // System baseline plans immutable to client write APIs
+    }
+
+    match /subscriptions/{subscriptionId} {
+      allow read: if isOwner(resource.data.userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(incoming().userId) && isValidSubscriptionDetail(incoming());
+      allow update: if isOwner(existing().userId) && isValidSubscriptionDetail(incoming()) && incoming().userId == existing().userId;
+      allow delete: if false; // Active memberships archived, never deleted
+    }
+
+    match /prompt_history/{promptId} {
+      allow get: if isOwner(existing().userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(incoming().userId) && isValidPromptHistory(incoming());
+      allow update: if isOwner(existing().userId) && isValidPromptHistory(incoming()) && incoming().createdAt == existing().createdAt && incoming().userId == existing().userId;
+      allow delete: if isOwner(existing().userId);
+    }
+
+    match /optimization_reports/{reportId} {
+      allow get: if isOwner(existing().userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(incoming().userId) && isValidOptimizationReport(incoming());
+      allow update: if isOwner(existing().userId) && isValidOptimizationReport(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isOwner(existing().userId);
+    }
+
+    match /saved_prompts/{savedPromptId} {
+      allow get: if isOwner(existing().userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(incoming().userId) && isValidSavedPrompt(incoming());
+      allow update: if isOwner(existing().userId) && isValidSavedPrompt(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isOwner(existing().userId);
+    }
+
+    match /analytics/{analyticsId} {
+      allow get: if isOwner(existing().userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isOwner(incoming().userId) && isValidAnalytics(incoming());
+      allow update: if isOwner(existing().userId) && isValidAnalytics(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isOwner(existing().userId);
+    }
+
+    match /templates/{templateId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}
